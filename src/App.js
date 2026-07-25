@@ -22,7 +22,11 @@ import CustomerDetail from "./pages/admin/Customer";
 import ReturnedSales from "./pages/admin/ReturnedSales";
 import StockIn from "./pages/admin/StockIn";
 import InventoryHistory from "./pages/admin/InventoryHistory";
+import Users from "./pages/admin/Users/Users"
+import AddUser from "./pages/admin/Users/AddUsers";
+import EditUser from "./pages/admin/Users/EditUser"
 import ScrollToTop from "./components/ScrollToTop";
+
 import "./App.css";
 
 function App() {
@@ -55,7 +59,10 @@ function App() {
           <Route path="/admin/sales/:id" element={<SaleReceipt/>} />
           <Route path="/admin/return" element={<ReturnedSales />} />
           <Route path="/admin/customers/:id" element={<CustomerDetail />} />
-          <Route path="settings" element={<Settings />} />
+          <Route path="/admin/users" element={<Users />} />
+          <Route path="/admin/users/:id" element={<AddUser />} />
+          <Route path="/admin/users/edit/:id" element={<EditUser />} />
+          <Route path="/admin/settings" element={<Settings />} />
         </Route>
       </Routes>
     </>

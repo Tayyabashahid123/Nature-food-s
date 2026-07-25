@@ -1,0 +1,125 @@
+.edit-user-page {
+    min-height: 100vh;
+    background: #f4f7fb;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 40px 20px;
+}
+
+.edit-user-card {
+    width: 100%;
+    max-width: 550px;
+    background: #fff;
+    border-radius: 20px;
+    padding: 35px;
+    box-shadow: 0 15px 40px rgba(0, 0, 0, .08);
+}
+
+.edit-header {
+    margin-bottom: 30px;
+}
+
+.edit-header h2 {
+    margin: 0;
+    font-size: 30px;
+    font-weight: 700;
+    color: #222;
+}
+
+.edit-header p {
+    margin-top: 8px;
+    color: #777;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 22px;
+}
+
+.form-group label {
+    margin-bottom: 8px;
+    font-weight: 600;
+    color: #444;
+}
+
+.form-group input,
+.form-group select {
+    height: 50px;
+    border: 1px solid #d8d8d8;
+    border-radius: 12px;
+    padding: 0 16px;
+    font-size: 15px;
+    transition: .3s;
+    outline: none;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 4px rgba(37, 99, 235, .15);
+}
+
+.button-area {
+    display: flex;
+    justify-content: flex-end;
+    gap: 15px;
+    margin-top: 30px;
+}
+
+.cancel-btn {
+    background: white;
+    border: 1px solid #ddd;
+    color: #444;
+    padding: 12px 24px;
+    border-radius: 12px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: .3s;
+}
+
+.cancel-btn:hover {
+    background: #f3f3f3;
+}
+
+.update-btn {
+    background: #2563eb;
+    color: white;
+    border: none;
+    padding: 12px 28px;
+    border-radius: 12px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: .3s;
+}
+
+.update-btn:hover {
+    background: #1d4ed8;
+    transform: translateY(-2px);
+}
+
+.update-btn:disabled {
+    background: #93c5fd;
+    cursor: not-allowed;
+    transform: none;
+}
+
+@media (max-width: 600px) {
+
+    .edit-user-card {
+        padding: 25px;
+    }
+
+    .edit-header h2 {
+        font-size: 24px;
+    }
+
+    .button-area {
+        flex-direction: column;
+    }
+
+    .button-area button {
+        width: 100%;
+    }
+}

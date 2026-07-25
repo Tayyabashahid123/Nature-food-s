@@ -1,0 +1,171 @@
+.users-container{
+    padding:40px;
+    background:#f7f8fc;
+    min-height:100vh;
+}
+
+.users-card{
+    background:#fff;
+    border-radius:20px;
+    padding:30px;
+    box-shadow:
+        0 10px 40px rgba(0,0,0,.06);
+}
+
+.users-header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:30px;
+}
+
+.users-title{
+    font-size:30px;
+    font-weight:700;
+    color:#222;
+}
+
+.add-user-btn{
+    background:#111827;
+    color:white;
+    text-decoration:none;
+    padding:12px 22px;
+    border-radius:12px;
+    transition:.3s;
+    font-weight:600;
+}
+
+.add-user-btn:hover{
+    background:#2d3748;
+    color:white;
+    transform:translateY(-2px);
+}
+
+.users-table{
+    width:100%;
+    border-collapse:collapse;
+}
+
+.users-table thead{
+    border-bottom:2px solid #ececec;
+}
+
+.users-table th{
+    text-align:left;
+    padding:18px;
+    color:#777;
+    font-size:14px;
+    text-transform:uppercase;
+    letter-spacing:1px;
+}
+
+.users-table td{
+    padding:22px 18px;
+    border-bottom:1px solid #f2f2f2;
+}
+
+.users-table tbody tr{
+    transition:.25s;
+}
+
+.users-table tbody tr:hover{
+    background:#fafafa;
+}
+
+.email-cell{
+    display:flex;
+    align-items:center;
+    gap:15px;
+}
+
+.avatar{
+    width:45px;
+    height:45px;
+    border-radius:50%;
+    background:#4f46e5;
+    color:white;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    font-weight:bold;
+    font-size:18px;
+}
+
+.role{
+    padding:7px 18px;
+    border-radius:30px;
+    font-size:13px;
+    font-weight:600;
+}
+
+.admin{
+    background:#e7f8ec;
+    color:#16a34a;
+}
+
+.salesman{
+    background:#fff8df;
+    color:#ca8a04;
+}
+
+.action{
+    display:flex;
+    gap:12px;
+}
+
+.edit-btn{
+    background:#eef2ff;
+    color:#4f46e5;
+    border:none;
+    padding:9px 18px;
+    border-radius:10px;
+    cursor:pointer;
+    transition:.3s;
+    font-weight:600;
+}
+
+.edit-btn:hover{
+    background:#4f46e5;
+    color:white;
+}
+
+.delete-user-btn{
+    background:#fff1f2;
+    color:#dc2626;
+    border:none;
+    padding:9px 18px;
+    border-radius:10px;
+    cursor:pointer;
+    transition:.3s;
+    font-weight:600;
+}
+
+.delete-user-btn:hover{
+    background:#dc2626;
+    color:white;
+}
+
+.empty{
+    text-align:center;
+    color:#888;
+    padding:50px;
+}
+
+@media(max-width:768px){
+
+.users-container{
+    padding:15px;
+}
+
+.users-header{
+    flex-direction:column;
+    align-items:flex-start;
+    gap:20px;
+}
+
+.users-table{
+    display:block;
+    overflow-x:auto;
+}
+
+}
