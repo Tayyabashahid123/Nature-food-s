@@ -5,17 +5,38 @@ import API_URL from "../../config";
 
 export default function OrdersList() {
   const [orders, setOrders] = useState([]);
+  const [admin, setAdmin] = useState(null);
   const navigate = useNavigate();
   const token = localStorage.getItem("token");
 
-  useEffect(() => {
-    fetch(`${API_URL}/api/orders`, {
-      headers: { "x-auth-token": token }
-    })
-      .then(res => res.json())
-      .then(setOrders);
-  }, [token]);
+useEffect(() => {
+  const fetchData = async () => {
+    try {
+      const [ordersRes, adminRes] = await Promise.all([
+        fetch(`${API_URL}/api/orders`, {
+          headers: { "x-auth-token": token },
+        }),
+        fetch(`${API_URL}/api/admin/me`, {
+          headers: { "x-auth-token": token },
+        }),
+      ]);
 
+      const ordersData = await ordersRes.json();
+      const adminData = await adminRes.json();
+
+      setOrders(ordersData);
+      setAdmin(adminData);
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  if (token) {
+    fetchData();
+  }
+}, [token]);
+
+  console.log(admin)
   return (
     <div className="orders-page">
       {/* HEADER */}
@@ -40,9 +61,10 @@ export default function OrdersList() {
             <tr>
               <th>Date</th>
               <th>Customer</th>
-              <th>Total</th>
-              <th>Profit</th>
+              {admin?.role== "admin" &&
+              <th>Profit</th>}
               <th>Discount</th>
+              <th>Total</th> 
               <th>Status</th>
               <th>Action</th>
             </tr>
@@ -61,20 +83,21 @@ export default function OrdersList() {
                   </div>
                 </td>
 
-                <td className="bold">
-                  Rs {order.totalAmount?.toFixed(2)}
-                </td>
-
+                {admin?.role == "admin" &&
                 <td className={order.profitAmount < 0 ? "loss" : "profit"}>
                   Rs {order.profitAmount?.toFixed(2)}{" "}
                   <small>
                     ({order.profitPercentage}%)
                   </small>
-                </td>
+                </td>} 
 
                 <td>
                   Rs {order.discountAmount?.toFixed(2)}{" "}
                   <small>({order.discount}%)</small>
+                </td>
+
+                <td className="bold">
+                  Rs {order.totalAmount?.toFixed(2)}
                 </td>
 
                 <td>

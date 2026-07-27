@@ -24,6 +24,7 @@ app.use("/api/products", require("./routes/products"));
 app.use("/api/orders", require("./routes/orders"));
 app.use("/api/packing", require("./routes/packing"));
 app.use("/api/inventory", require("./routes/inventory"));
+app.use("/api/reports", require("./routes/report"));
 
 // Start server
 const PORT = process.env.PORT || 5000;

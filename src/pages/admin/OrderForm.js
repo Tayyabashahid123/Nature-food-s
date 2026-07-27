@@ -21,37 +21,60 @@ export default function OrderForm() {
   const [discount, setDiscount] = useState(0);
   const [paymentMethod, setPaymentMethod] = useState("credit");
   const [loading, setLoading] = useState(false);
+  const [admin, setAdmin] = useState(null);
 
   /* ================= FETCH ================= */
-  useEffect(() => {
-    const load = async () => {
-      const res = await fetch(`${API_URL}/api/products`, {
-        headers: { "x-auth-token": token }
-      });
-      setProducts(await res.json());
+
+useEffect(() => {
+  const load = async () => {
+    try {
+      const requests = [
+        fetch(`${API_URL}/api/products`, {
+          headers: { "x-auth-token": token },
+        }),
+        fetch(`${API_URL}/api/admin/me`, {
+          headers: { "x-auth-token": token },
+        }),
+      ];
 
       if (id) {
-        const orderRes = await fetch(
-          `${API_URL}/api/orders/${id}`,
-          { headers: { "x-auth-token": token } }
+        requests.push(
+          fetch(`${API_URL}/api/orders/${id}`, {
+            headers: { "x-auth-token": token },
+          })
         );
-        const order = await orderRes.json();
+      }
+
+      const responses = await Promise.all(requests);
+
+      const products = await responses[0].json();
+      const admin = await responses[1].json();
+
+      setProducts(products);
+      setAdmin(admin);
+
+      if (id) {
+        const order = await responses[2].json();
 
         setCustomer({
           name: order.customerName || "",
           phone: order.customerPhone || "",
-          address: order.customerAddress || ""
+          address: order.customerAddress || "",
         });
 
         setDiscount(order.discount || 0);
         setPaymentMethod(order.paymentMethod || "credit");
         setCart(order.items || []);
       }
-    };
+    } catch (err) {
+      console.error(err);
+    }
+  };
 
+  if (token) {
     load();
-  }, [id, token]);
-
+  }
+}, [id, token]);
   /* ================= CART ================= */
   const addToCart = (product, slab) => {
     setCart(prev => {
@@ -398,15 +421,17 @@ export default function OrderForm() {
         <strong>- Rs {discountAmount.toFixed(2)}</strong>
       </div>
 
+      {admin?.role == "admin" &&
       <div className="summary-row">
         <span>Profit</span>
         <strong>Rs {netProfit.toFixed(2)}</strong>
-      </div>
+      </div>}
 
+      {admin?.role == "admin" &&
       <div className="summary-row">
         <span>Profit %</span>
         <strong>{profitPercent.toFixed(1)}%</strong>
-      </div>
+      </div>}
 
       <div className="summary-row total-row">
         <span>Total</span>
@@ -492,7 +517,8 @@ export default function OrderForm() {
                 <th>Sale Price</th>
                 <th>Purchase Price</th>
                 <th>Discount</th>
-                <th>Profit</th>
+                {admin?.role == "admin" &&
+                <th>Profit</th>}
                 <th>Total</th>
 
                 <th></th>
@@ -554,24 +580,15 @@ export default function OrderForm() {
 
                         </td>
 
-                        <td>
+                        <td> Rs {item.salePrice} </td>
 
-                            Rs {item.salePrice}
-
-                        </td>
-
-                        <td>
-                          Rs {item.purchaseCost}
+                        <td> Rs {item.purchaseCost}
                         </td>
 
                         <td> Rs {itemDiscount.toFixed(2)}</td>
 
-                        <td>
-
-                            Rs {itemProfit.toFixed(2)}
-
-                        </td>
-
+                        {admin?.role == "admin" && 
+                        <td> Rs {itemProfit.toFixed(2)} </td>}
 
                         <td>
                             Rs {(

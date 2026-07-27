@@ -16,6 +16,7 @@ export default function Dashboard() {
   const [orders, setOrders] = useState([]);
   const [products, setProducts] = useState([]);
   const [adminEmail, setAdminEmail] = useState("");
+  const [adminRole, setAdminRole] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -46,11 +47,14 @@ export default function Dashboard() {
         setOrders(ordersData || []);
         setProducts(productsData || []);
         setAdminEmail(adminData?.email || "");
+        setAdminRole(adminData?.role || "");
       })
       .catch(() => setError("Failed to load dashboard data"))
       .finally(() => setLoading(false));
   }, [token]);
 
+
+  console.log(adminRole)
   // ---------------- LOADING / ERROR ----------------
   if (loading) {
     return <div className="dashboard-state">Loading dashboard...</div>;
@@ -126,10 +130,12 @@ export default function Dashboard() {
 
       {/* METRICS */}
       <div className="metrics-grid">
-        <div className="metric-card">
-          <h4>Total Sales</h4>
-          <p>Rs {totalSales.toFixed(2)}</p>
-        </div>
+        {adminRole == "admin" &&
+          <div className="metric-card">
+            <h4>Total Sales</h4>
+            <p>Rs {totalSales.toFixed(2)}</p>
+          </div>
+        }
 
         <div className="metric-card">
           <h4>Total Orders</h4>

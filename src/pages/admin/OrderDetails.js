@@ -5,7 +5,7 @@ import API_URL from "../../config";
 
 export default function OrderDetails() {
   const { id } = useParams();
-
+  const [admin, setAdmin] = useState(null);
   const [order, setOrder] = useState(null);
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -37,24 +37,31 @@ export default function OrderDetails() {
 
     const fetchData = async () => {
       try {
-        const [prodRes, orderRes] = await Promise.all([
+        const [prodRes, orderRes, adminRes] = await Promise.all([
           fetch(`${API_URL}/api/products`, {
             headers: { "x-auth-token": token },
           }),
           fetch(`${API_URL}/api/orders/${id}`, {
             headers: { "x-auth-token": token },
           }),
+          fetch(`${API_URL}/api/admin/me`, {
+            headers: { "x-auth-token": token },
+          }),
         ]);
-
-        const productsData = await prodRes.json();
-        setProducts(productsData);
 
         if (!orderRes.ok) {
           throw new Error("Failed to load order");
         }
 
-        const orderData = await orderRes.json();
+        const [productsData, orderData, adminData] = await Promise.all([
+          prodRes.json(),
+          orderRes.json(),
+          adminRes.json(),
+        ]);
+
+        setProducts(productsData);
         setOrder(orderData);
+        setAdmin(adminData);
 
         setEditData({
           customerName: orderData.customerName || "",
@@ -74,6 +81,7 @@ export default function OrderDetails() {
 
     fetchData();
   }, [id, token]);
+
 
   // ================= HELPERS =================
   const updateOrderField = (field, value) => {
@@ -446,7 +454,8 @@ export default function OrderDetails() {
               <th>Sale Price</th>
               <th>Purchase Price</th>
               <th>Discount</th>
-              <th>Profit</th>
+              {admin.role == "admin" &&
+              <th>Profit</th>}
               <th>Total</th>
               {isEditing && <th>Remove</th>}
             </tr>
@@ -506,7 +515,8 @@ export default function OrderDetails() {
                   <td>Rs {salePrice}</td>
                   <td>Rs {purchasePrice}</td>
                   <td>Rs {itemDiscount}</td>
-                  <td>Rs {itemProfit}</td>
+                  {admin.role == "admin" &&
+                  <td>Rs {itemProfit}</td>}
                   <td>Rs {itemTotal}</td>
 
                   {isEditing && (
@@ -532,10 +542,12 @@ export default function OrderDetails() {
         <div className="order-summary">
           <h3>Subtotal: Rs {totals.subtotal}</h3>
           <h3>Total Discount: Rs {totals.totalDiscount}</h3>
+
+          {admin.role == "admin" &&
           <h3>
             Total Profit: Rs {totals.totalProfit} (
             {totals.profitperc}%)
-          </h3>
+          </h3>}
           <h3>Total Amount: Rs {totals.totalAmount}</h3>
         </div>
       </div>

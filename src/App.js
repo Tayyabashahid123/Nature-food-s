@@ -25,6 +25,7 @@ import InventoryHistory from "./pages/admin/InventoryHistory";
 import Users from "./pages/admin/Users/Users"
 import AddUser from "./pages/admin/Users/AddUsers";
 import EditUser from "./pages/admin/Users/EditUser"
+import Report from "./pages/admin/Report"
 import ScrollToTop from "./components/ScrollToTop";
 
 import "./App.css";
@@ -62,6 +63,7 @@ function App() {
           <Route path="/admin/users" element={<Users />} />
           <Route path="/admin/users/:id" element={<AddUser />} />
           <Route path="/admin/users/edit/:id" element={<EditUser />} />
+          <Route path="/admin/reports" element={<Report/>} />
           <Route path="/admin/settings" element={<Settings />} />
         </Route>
       </Routes>
