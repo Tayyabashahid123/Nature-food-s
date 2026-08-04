@@ -1,5 +1,6 @@
 const express = require("express");
 const auth = require("../middleware/auth");
+const adminOnly = require("../middleware/adminOnly");
 const {
   registerAdmin,
   loginAdmin,
@@ -14,14 +15,14 @@ const {
 const router = express.Router();
 
 // Routes
-router.post("/register", registerAdmin);
+router.post("/register", adminOnly, registerAdmin);
 router.post("/login", loginAdmin);
 router.get("/me", auth, getCurrentAdmin);
 
-router.get("/users", auth, getUsers);
-router.get("/users/:id", auth, getUserById);
-router.post("/users", auth, addUser);
-router.put("/users/:id", auth, updateUser);
-router.delete("/users/:id", auth, deleteUser);
+router.get("/users", auth, adminOnly, getUsers);
+router.get("/users/:id", auth, adminOnly, getUserById);
+router.post("/users", auth, adminOnly, addUser);
+router.put("/users/:id", auth, adminOnly, updateUser);
+router.delete("/users/:id", auth, adminOnly, deleteUser);
 
 module.exports = router;

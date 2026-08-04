@@ -1,6 +1,7 @@
 const express = require("express");
 const router = express.Router();
 const auth = require("../middleware/auth");
+const adminOnly = require("../middleware/adminOnly");
 const multer = require("multer");
 const path = require("path");
 
@@ -24,8 +25,8 @@ router.get("/", getProducts);
 router.get("/:id", getProductById);
 
 // Admin routes
-router.post("/", auth, upload.single("image"), createProduct);
-router.put("/:id", auth, upload.single("image"), updateProduct);
-router.delete("/:id", auth, deleteProduct);
+router.post("/", auth, adminOnly, upload.single("image"), createProduct);
+router.put("/:id", auth, adminOnly, upload.single("image"), updateProduct);
+router.delete("/:id", auth, adminOnly, deleteProduct);
 
 module.exports = router;
