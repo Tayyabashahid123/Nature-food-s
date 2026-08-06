@@ -187,7 +187,7 @@ useEffect(() => {
     });
 
     return {
-      customers: selectedCustomers.length,
+      customers: selectedCustomers.length > 0 ? selectedCustomers.length : customers.length,
       products: filteredList.length,
       packets: totalPackets,
       kilograms: totalGrams / 1000,
@@ -466,7 +466,9 @@ useEffect(() => {
           </div>
 
           <div className="print-customer-count">
-            Customers: { selectedCustomers.length}
+            Customers:{" "}
+            {selectedCustomers.length > 0
+              ? selectedCustomers.length : customers.length}
           </div>
 
         </div>

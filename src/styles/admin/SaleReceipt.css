@@ -142,3 +142,20 @@
   }
 
 }
+
+.back-btn {
+  border: none;
+  background: #64748b;
+  color: white;
+  padding: 8px 16px;
+  border-radius: 7px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  margin-right: 10px;
+  transition: 0.2s ease;
+}
+
+.back-btn:hover {
+  background: #475569;
+}

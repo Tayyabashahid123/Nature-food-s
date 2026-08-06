@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import "../../styles/admin/ReturnedSales.css";
 import API_URL from "../../config";
 
@@ -10,12 +10,16 @@ export default function ReturnedSales() {
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("all");
   const [sortBy, setSortBy] = useState("latest");
-  const [customRange, setCustomRange] = useState({ start: "", end: "" });
+  const [customRange, setCustomRange] = useState({
+    start: "",
+    end: "",
+  });
 
   const navigate = useNavigate();
   const token = localStorage.getItem("token");
 
-  // Fetch returned sales
+  // ================= FETCH RETURNED SALES =================
+
   useEffect(() => {
     const fetchReturned = async () => {
       try {
@@ -32,7 +36,10 @@ export default function ReturnedSales() {
         }
 
         const data = await res.json();
-        const returned = data.filter(order => order.status === "returned");
+
+        const returned = data.filter(
+          (order) => order.status === "returned"
+        );
 
         setSales(returned);
       } catch (err) {
@@ -45,7 +52,54 @@ export default function ReturnedSales() {
     fetchReturned();
   }, [navigate, token]);
 
-  // Filter + Search + Sort
+  // ================= RESTORE SCROLL =================
+
+    // Restore scroll position AFTER sales/table has rendered
+    useEffect(() => {
+      if (loading || sales.length === 0) return;
+
+      const adminMain = document.querySelector(".admin-main");
+
+      if (!adminMain) return;
+
+      const savedPosition = sessionStorage.getItem(
+        "returnedSalesScrollPosition"
+      );
+
+      if (savedPosition === null) return;
+
+      const position = Number(savedPosition);
+
+      // Wait for React + layout to finish rendering
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          adminMain.scrollTop = position;
+
+          // Extra safety because AdminLayout may reset scroll
+          setTimeout(() => {
+            adminMain.scrollTop = position;
+          }, 100);
+        });
+      });
+    }, [loading, sales.length]);
+
+  // ================= OPEN RECEIPT =================
+
+    const openReceipt = (id) => {
+      const adminMain = document.querySelector(".admin-main");
+
+      if (adminMain) {
+        sessionStorage.setItem(
+          "returnedSalesScrollPosition",
+          adminMain.scrollTop.toString()
+        );
+      }
+
+      navigate(`/admin/sales/${id}`);
+};
+
+  // ================= FILTER + SEARCH + SORT =================
+
   const filteredSales = useMemo(() => {
     let result = [...sales];
     const now = new Date();
@@ -63,23 +117,39 @@ export default function ReturnedSales() {
     if (filter === "today") {
       result = result.filter(
         (s) =>
-          new Date(s.returnedAt).toDateString() === now.toDateString()
+          new Date(s.returnedAt).toDateString() ===
+          now.toDateString()
       );
     }
 
     if (filter === "week") {
       const start = new Date();
       start.setDate(now.getDate() - now.getDay());
-      result = result.filter((s) => new Date(s.returnedAt) >= start);
+
+      result = result.filter(
+        (s) => new Date(s.returnedAt) >= start
+      );
     }
 
     if (filter === "month") {
-      const start = new Date(now.getFullYear(), now.getMonth(), 1);
-      result = result.filter((s) => new Date(s.returnedAt) >= start);
+      const start = new Date(
+        now.getFullYear(),
+        now.getMonth(),
+        1
+      );
+
+      result = result.filter(
+        (s) => new Date(s.returnedAt) >= start
+      );
     }
 
-    if (filter === "custom" && customRange.start && customRange.end) {
+    if (
+      filter === "custom" &&
+      customRange.start &&
+      customRange.end
+    ) {
       const start = new Date(customRange.start);
+
       const end = new Date(customRange.end);
       end.setHours(23, 59, 59, 999);
 
@@ -92,28 +162,65 @@ export default function ReturnedSales() {
 
     // Sorting
     result.sort((a, b) => {
-      const totalA = a.items.reduce((s, i) => s + i.salePrice * i.quantity, 0);
-      const totalB = b.items.reduce((s, i) => s + i.salePrice * i.quantity, 0);
+      const totalA = a.items.reduce(
+        (sum, item) =>
+          sum + item.salePrice * item.quantity,
+        0
+      );
 
-      if (sortBy === "latest") return new Date(b.returnedAt) - new Date(a.returnedAt);
-      if (sortBy === "oldest") return new Date(a.returnedAt) - new Date(b.returnedAt);
-      if (sortBy === "amount-high") return totalB - totalA;
-      if (sortBy === "amount-low") return totalA - totalB;
+      const totalB = b.items.reduce(
+        (sum, item) =>
+          sum + item.salePrice * item.quantity,
+        0
+      );
+
+      if (sortBy === "latest") {
+        return (
+          new Date(b.returnedAt) -
+          new Date(a.returnedAt)
+        );
+      }
+
+      if (sortBy === "oldest") {
+        return (
+          new Date(a.returnedAt) -
+          new Date(b.returnedAt)
+        );
+      }
+
+      if (sortBy === "amount-high") {
+        return totalB - totalA;
+      }
+
+      if (sortBy === "amount-low") {
+        return totalA - totalB;
+      }
 
       return 0;
     });
 
     return result;
-  }, [sales, search, filter, sortBy, customRange]);
+  }, [
+    sales,
+    search,
+    filter,
+    sortBy,
+    customRange,
+  ]);
 
-  // Summary
+  // ================= SUMMARY =================
+
   const totalAmount = filteredSales.reduce(
     (sum, sale) =>
       sum +
-      sale.items.reduce((s, i) => s + i.salePrice * i.quantity, 0),
+      sale.items.reduce(
+        (s, i) => s + i.salePrice * i.quantity,
+        0
+      ),
     0
   );
 
+  // ================= UI =================
 
   return (
     <div className="returned-sales-page">
@@ -128,7 +235,10 @@ export default function ReturnedSales() {
           onChange={(e) => setSearch(e.target.value)}
         />
 
-        <select value={filter} onChange={(e) => setFilter(e.target.value)}>
+        <select
+          value={filter}
+          onChange={(e) => setFilter(e.target.value)}
+        >
           <option value="all">All</option>
           <option value="today">Today</option>
           <option value="week">This Week</option>
@@ -142,31 +252,53 @@ export default function ReturnedSales() {
               type="date"
               value={customRange.start}
               onChange={(e) =>
-                setCustomRange({ ...customRange, start: e.target.value })
+                setCustomRange({
+                  ...customRange,
+                  start: e.target.value,
+                })
               }
             />
+
             <input
               type="date"
               value={customRange.end}
               onChange={(e) =>
-                setCustomRange({ ...customRange, end: e.target.value })
+                setCustomRange({
+                  ...customRange,
+                  end: e.target.value,
+                })
               }
             />
           </>
         )}
 
-        <select value={sortBy} onChange={(e) => setSortBy(e.target.value)}>
-          <option value="latest">Date: Newest → Oldest</option>
-          <option value="oldest">Date: Oldest → Newest</option>
-          <option value="amount-high">Amount: High → Low</option>
-          <option value="amount-low">Amount: Low → High</option>
+        <select
+          value={sortBy}
+          onChange={(e) => setSortBy(e.target.value)}
+        >
+          <option value="latest">
+            Date: Newest → Oldest
+          </option>
+
+          <option value="oldest">
+            Date: Oldest → Newest
+          </option>
+
+          <option value="amount-high">
+            Amount: High → Low
+          </option>
+
+          <option value="amount-low">
+            Amount: Low → High
+          </option>
         </select>
       </div>
 
       {/* Summary */}
       <div className="summary-bar">
-        <span>Total Returned Sales: {filteredSales.length}</span>
-        {/* <span>Total Refund: Rs {totalAmount.toFixed(2)}</span> */}
+        <span>
+          Total Returned Sales: {filteredSales.length}
+        </span>
       </div>
 
       {/* Table */}
@@ -186,30 +318,44 @@ export default function ReturnedSales() {
           <tbody>
             {loading ? (
               <tr>
-                <td colSpan="6" className="no-data">Loading...</td>
+                <td colSpan="6" className="no-data">
+                  Loading...
+                </td>
               </tr>
             ) : filteredSales.length === 0 ? (
               <tr>
-                <td colSpan="6" className="no-data">No returned sales found</td>
+                <td colSpan="6" className="no-data">
+                  No returned sales found
+                </td>
               </tr>
             ) : (
               filteredSales.map((sale, index) => {
-                const total = sale.items.reduce(
-                  (s, i) => s + i.salePrice * i.quantity,
-                  0
-                );
-
                 return (
                   <tr key={sale._id}>
                     <td>{index + 1}</td>
-                    <td>{sale.customerName || "Walk-in"}</td>
-                    <td>{sale.items.length}</td>
-                    <td>Rs {sale.totalAmount.toFixed(2)}</td>
-                    <td>{new Date(sale.returnedAt).toLocaleString()}</td>
+
                     <td>
-                      <Link to={`/admin/sales/${sale._id}`} className="view-btn">
+                      {sale.customerName || "Walk-in"}
+                    </td>
+
+                    <td>{sale.items.length}</td>
+
+                    <td>
+                      Rs {sale.totalAmount.toFixed(2)}
+                    </td>
+
+                    <td>
+                      {new Date(
+                        sale.returnedAt
+                      ).toLocaleString()}
+                    </td>
+
+                    <td>
+                      <button
+                        className="view-btn"
+                        onClick={() =>openReceipt(sale._id)}>
                         Receipt
-                      </Link>
+                      </button>
                     </td>
                   </tr>
                 );

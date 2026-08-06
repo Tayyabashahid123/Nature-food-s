@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import "../../styles/admin/orderForm.css";
 import API_URL from "../../config";
+import BackButton from "../../components/BackButton";
+
 
 export default function OrderForm() {
   const { id } = useParams();
@@ -23,6 +25,10 @@ export default function OrderForm() {
   const [loading, setLoading] = useState(false);
   const [admin, setAdmin] = useState(null);
 
+
+  const goBackToOrders = () => {
+    navigate("/admin/orders");
+  };
   /* ================= FETCH ================= */
 
 useEffect(() => {
@@ -200,6 +206,12 @@ useEffect(() => {
 
   return (
     <div className="order-wrapper">
+      <button type="button"
+        className="order-back-button"
+        onClick={goBackToOrders}
+      >
+      ← Back to Orders
+    </button>
     <h1 className="title">
       {id ? "Edit Order" : "Create Order"}
     </h1>

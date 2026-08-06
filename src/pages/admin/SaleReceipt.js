@@ -33,6 +33,13 @@ export default function SaleReceipt() {
   }, [id, token]);
 
 
+  const goBack = () => {
+    if (sale?.status === "returned") {
+      navigate("/admin/return");
+    } else {
+      navigate("/admin/sales");
+    }
+  };
 
   const printReceipt = () => window.print();
 
@@ -101,6 +108,9 @@ export default function SaleReceipt() {
   return (
     <>
       <div style={{ marginBottom: "10px" }}>
+        <button className="back-btn" onClick={goBack}>
+          ← Back
+        </button>
         <button className="print-btn" onClick={printReceipt}>
           Print {isReturn ? "Return Receipt" : "Receipt"}
         </button>

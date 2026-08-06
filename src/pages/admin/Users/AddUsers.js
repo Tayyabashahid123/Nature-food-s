@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import API_URL from "../../../config";
 import "../../../styles/admin/Users/AddUser.css"
-
+import BackButton from "../../../components/BackButton";
 
 export default function AddUser() {
   const navigate = useNavigate();
@@ -61,6 +61,7 @@ export default function AddUser() {
     <div className="add-user-page">
 
       <div className="add-user-card">
+        <BackButton />
 
         <div className="card-header">
           <h2>Add User</h2>

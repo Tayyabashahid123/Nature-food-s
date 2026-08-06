@@ -1,0 +1,56 @@
+.back-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+
+  background: transparent;
+  border: none;
+
+  color: #555;
+  font-size: 15px;
+  font-weight: 600;
+
+  padding: 6px 0;
+  margin-bottom: 20px;
+
+  cursor: pointer;
+
+  transition:
+    color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.back-button:hover {
+  color: #111;
+  transform: translateX(-3px);
+}
+
+.back-arrow {
+  font-size: 20px;
+  line-height: 1;
+}
+
+.order-back-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+
+  background: transparent;
+  border: none;
+
+  color: #555;
+  font-size: 15px;
+  font-weight: 600;
+
+  padding: 6px 0;
+  margin-bottom: 12px;
+
+  cursor: pointer;
+
+  transition: all 0.2s ease;
+}
+
+.order-back-button:hover {
+  color: #111;
+  transform: translateX(-4px);
+}

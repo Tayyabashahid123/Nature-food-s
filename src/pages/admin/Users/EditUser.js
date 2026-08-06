@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import API_URL from "../../../config";
 import "../../../styles/admin/Users/EditUser.css";
+import BackButton from "../../../components/BackButton";
 
 export default function EditUser() {
   const { id } = useParams();
@@ -85,6 +86,8 @@ export default function EditUser() {
     <div className="edit-user-page">
 
       <div className="edit-user-card">
+
+         <BackButton />
 
         <div className="edit-header">
           <h2>Edit User</h2>

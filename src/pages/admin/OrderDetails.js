@@ -1,10 +1,12 @@
 import "../../styles/admin/OrderDetails.css";
 import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useParams, useNavigate } from "react-router-dom";
 import API_URL from "../../config";
+import BackButton from "../../components/BackButton";
 
 export default function OrderDetails() {
   const { id } = useParams();
+  const navigate = useNavigate();
   const [admin, setAdmin] = useState(null);
   const [order, setOrder] = useState(null);
   const [products, setProducts] = useState([]);
@@ -27,7 +29,10 @@ export default function OrderDetails() {
   const token = localStorage.getItem("token");
 
   const trim = (num) => Math.round(num * 100) / 100;
-
+  
+  const goBackToOrders = () => {
+    navigate("/admin/orders");
+  };
   // ================= FETCH =================
   useEffect(() => {
     if (!token) {
@@ -256,6 +261,12 @@ export default function OrderDetails() {
 
   return (
     <div className="order-container">
+        <button type="button"
+          className="order-back-button"
+          onClick={goBackToOrders}
+        >
+        ← Back to Orders
+      </button>
       <div className="order-page">
         <h2>Order Details</h2>
 

@@ -3,7 +3,6 @@ import { useParams, useNavigate } from "react-router-dom";
 import "../../styles/admin.css";
 import API_URL from "../../config";
 
-
 // Simple icons using Unicode
 const PhoneIcon = () => <span className="icon">📞</span>;
 const AddressIcon = () => <span className="icon">🏠</span>;
@@ -39,6 +38,10 @@ export default function CustomerDetail() {
     fetchCustomer();
   }, [id, token]);
 
+  const goBackToSales = () => {
+    navigate("/admin/sales");
+  };
+
   if (loading)
     return <p style={{ textAlign: "center", marginTop: "50px" }}>Loading customer details...</p>;
   if (error)
@@ -48,7 +51,9 @@ export default function CustomerDetail() {
 
   return (
     <div className="customer-page">
-      <button className="back-btn" onClick={() => navigate(-1)}>← Back to Sales</button>
+      <button className="sale-back-btn" onClick={goBackToSales}>
+        ← Back to Sales
+      </button>
       <h2 className="customer-header">Customer Details</h2>
 
       <div className="customer-card">
