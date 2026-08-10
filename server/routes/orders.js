@@ -10,7 +10,9 @@ const {
   deleteOrder,
   returnOrder,
   markOrderPaid,
-  getDailyProfitReport
+  getDailyProfitReport,
+  getCustomerSales,
+  getCustomerSalesDetails
 } = require("../controllers/orderController");
 
 // ------------------ ORDERS ROUTES ------------------
@@ -18,8 +20,7 @@ const {
 // Get all ordersS
 router.get("/", auth, getOrders);
 
-// Get single order by ID
-router.get("/:id", auth, getOrderById);
+
 
 // Create a new order
 router.post("/", auth, createOrder);
@@ -38,7 +39,11 @@ router.patch("/:id/return", auth, returnOrder);
 // change payment status to paid
 router.patch("/:id/pay", auth, markOrderPaid);
 
+//customer sales
+router.get("/customer-sales", auth, getCustomerSales);
+router.get("/customer-sales/:customerName", auth, getCustomerSalesDetails);
 
-
+// Get single order by ID
+router.get("/:id", auth, getOrderById);
 
 module.exports = router;

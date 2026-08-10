@@ -152,6 +152,13 @@ export default function AdminLayout() {
           </Link>
 
           <Link
+            to="/admin/customer-sales"
+            className={isActive("/admin/customer-sales")}
+          >
+            Customer Sales
+          </Link>
+
+          <Link
             to="/admin/return"
             className={isActive("/admin/return")}
           >

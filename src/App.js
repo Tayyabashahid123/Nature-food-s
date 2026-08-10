@@ -26,6 +26,8 @@ import Users from "./pages/admin/Users/Users"
 import AddUser from "./pages/admin/Users/AddUsers";
 import EditUser from "./pages/admin/Users/EditUser"
 import Report from "./pages/admin/Report"
+import CustomerSales from "./pages/admin/CustomerSales";
+import CustomerSalesDetail from "./pages/admin/CustomerSalesDetail";
 import ScrollToTop from "./components/ScrollToTop";
 
 import "./App.css";
@@ -53,6 +55,8 @@ function App() {
           <Route path="/admin/inventory-history" element={<InventoryHistory />} />
           <Route path="/admin/orders" element={<OrdersList />} />
           <Route path="/admin/orders/new" element={<OrderForm />} />
+          <Route path="/admin/customer-sales" element={<CustomerSales />}/>
+          <Route path="/admin/customer-sales/:customerName" element={<CustomerSalesDetail />}/>
           <Route path="/admin/orders/:id" element={<OrderDetail />} />
           <Route path="/admin/orders/edit/:id" element={<OrderForm />} />
           <Route path="/admin/sales" element={<SalesList />} />

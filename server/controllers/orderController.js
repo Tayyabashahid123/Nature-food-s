@@ -325,3 +325,160 @@ exports.markOrderPaid  = async (req, res) => {
     res.status(500).json({ message: "Server error" });
   }
 };
+
+
+
+/* =========================
+   CUSTOMER SALES SUMMARY
+========================= */
+
+exports.getCustomerSales = async (req, res) => {
+  try {
+    const customers = await Order.aggregate([
+      {
+        $match: {
+          status: { $in: ["completed", "returned"] }
+        }
+      },
+      {
+        $group: {
+          _id: {
+            $cond: [
+              {
+                $or: [
+                  { $eq: ["$customerName", null] },
+                  { $eq: ["$customerName", ""] }
+                ]
+              },
+              "Walk-in",
+              "$customerName"
+            ]
+          },
+
+          salesCount: {
+            $sum: {
+              $cond: [
+                { $eq: ["$status", "completed"] },
+                1,
+                0
+              ]
+            }
+          },
+
+          returnsCount: {
+            $sum: {
+              $cond: [
+                { $eq: ["$status", "returned"] },
+                1,
+                0
+              ]
+            }
+          },
+
+          grossSales: {
+            $sum: {
+              $cond: [
+                { $eq: ["$status", "completed"] },
+                { $ifNull: ["$totalAmount", 0] },
+                0
+              ]
+            }
+          },
+
+          returnedAmount: {
+            $sum: {
+              $cond: [
+                { $eq: ["$status", "returned"] },
+                { $ifNull: ["$totalAmount", 0] },
+                0
+              ]
+            }
+          }
+        }
+      },
+      {
+        $addFields: {
+          netSales: {
+            $subtract: [
+              "$grossSales",
+              "$returnedAmount"
+            ]
+          }
+        }
+      },
+      {
+        $project: {
+          _id: 0,
+          customerName: "$_id",
+          salesCount: 1,
+          returnsCount: 1,
+          grossSales: 1,
+          returnedAmount: 1,
+          netSales: 1
+        }
+      },
+      {
+        $sort: {
+          customerName: 1
+        }
+      }
+    ]);
+
+    res.json(customers);
+
+  } catch (err) {
+    console.error("Customer sales error:", err);
+    res.status(500).json({
+      message: "Server error"
+    });
+  }
+};
+
+
+/* =========================
+   CUSTOMER SALES DETAILS
+========================= */
+
+exports.getCustomerSalesDetails = async (req, res) => {
+  try {
+    const customerName = decodeURIComponent(
+      req.params.customerName
+    );
+
+    let query;
+
+    if (customerName === "Walk-in") {
+      query = {
+        $or: [
+          { customerName: null },
+          { customerName: "" }
+        ],
+        status: {
+          $in: ["completed", "returned"]
+        }
+      };
+    } else {
+      query = {
+        customerName: customerName,
+        status: {
+          $in: ["completed", "returned"]
+        }
+      };
+    }
+
+    const sales = await Order.find(query)
+      .sort({ createdAt: -1 });
+
+    res.json(sales);
+
+  } catch (err) {
+    console.error(
+      "Customer sales details error:",
+      err
+    );
+
+    res.status(500).json({
+      message: "Server error"
+    });
+  }
+};

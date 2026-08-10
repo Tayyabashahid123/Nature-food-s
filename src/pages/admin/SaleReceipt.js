@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate, useLocation } from "react-router-dom";
 import "../../styles/admin/SaleReceipt.css";
 import API_URL from "../../config";
 
@@ -7,6 +7,7 @@ import API_URL from "../../config";
 export default function SaleReceipt() {
   const { id } = useParams();
    const navigate = useNavigate();
+   const location = useLocation();
   const [sale, setSale] = useState(null);
   const [error, setError] = useState("");
   const token = localStorage.getItem("token");
@@ -33,7 +34,20 @@ export default function SaleReceipt() {
   }, [id, token]);
 
 
+  // const goBack = () => {
+  //   if (sale?.status === "returned") {
+  //     navigate("/admin/return");
+  //   } else {
+  //     navigate("/admin/sales");
+  //   }
+  // };
+
   const goBack = () => {
+    if (location.state?.from) {
+      navigate(location.state.from);
+      return;
+    }
+
     if (sale?.status === "returned") {
       navigate("/admin/return");
     } else {

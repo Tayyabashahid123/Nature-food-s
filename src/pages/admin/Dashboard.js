@@ -65,7 +65,7 @@ export default function Dashboard() {
   }
 
   // ---------------- SAFE CALCULATIONS ----------------
-  const totalSales = orders.reduce(
+  const totalSales = orders.filter((o) => o.status === "completed").reduce(
     (sum, o) => sum + (o.totalAmount || 0),
     0
   );

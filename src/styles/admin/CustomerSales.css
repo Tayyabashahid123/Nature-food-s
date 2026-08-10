@@ -1,0 +1,375 @@
+/* =========================================================
+   CUSTOMER SALES PAGE
+   ========================================================= */
+
+.customer-sales-container {
+  width: 100%;
+  min-height: 100%;
+  padding: 30px;
+  box-sizing: border-box;
+  background: #f7f8f6;
+}
+
+
+/* =========================================================
+   HEADER
+   ========================================================= */
+
+.customer-sales-header {
+  margin-bottom: 24px;
+}
+
+.customer-sales-header h2 {
+  margin: 0;
+  color: #26312a;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.4px;
+}
+
+.customer-sales-header p {
+  margin: 7px 0 0;
+  color: #7f8982;
+  font-size: 14px;
+}
+
+
+/* =========================================================
+   CONTROLS
+   ========================================================= */
+
+.customer-sales-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 18px;
+}
+
+.customer-sales-controls input {
+  width: 100%;
+  max-width: 400px;
+  height: 45px;
+
+  padding: 0 16px;
+  box-sizing: border-box;
+
+  border: 1px solid #dfe5df;
+  border-radius: 9px;
+
+  background: #ffffff;
+  color: #29332d;
+
+  font-size: 14px;
+  outline: none;
+
+  transition: 0.2s ease;
+}
+
+.customer-sales-controls input::placeholder {
+  color: #9aa29c;
+}
+
+.customer-sales-controls input:focus {
+  border-color: #718f68;
+  box-shadow: 0 0 0 3px rgba(113, 143, 104, 0.1);
+}
+
+.customer-sales-count {
+  color: #7c857f;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+
+/* =========================================================
+   TABLE CARD
+   ========================================================= */
+
+.customer-sales-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+
+  background: #ffffff;
+
+  border: 1px solid #e5e9e4;
+  border-radius: 13px;
+
+  box-shadow:
+    0 2px 6px rgba(30, 40, 30, 0.025),
+    0 10px 25px rgba(30, 40, 30, 0.035);
+}
+
+
+/* =========================================================
+   TABLE
+   ========================================================= */
+
+.customer-sales-table {
+  width: 100%;
+  min-width: 900px;
+
+  border-collapse: collapse;
+}
+
+
+/* =========================================================
+   TABLE HEADER
+   ========================================================= */
+
+.customer-sales-table thead {
+  background: #f8faf8;
+}
+
+.customer-sales-table th {
+  padding: 15px 18px;
+
+  border-bottom: 1px solid #e7ebe7;
+
+  color: #77817a;
+
+  font-size: 11px;
+  font-weight: 700;
+
+  text-align: left;
+  text-transform: uppercase;
+  letter-spacing: 0.45px;
+
+  white-space: nowrap;
+}
+
+
+/* =========================================================
+   TABLE BODY
+   ========================================================= */
+
+.customer-sales-table td {
+  padding: 16px 18px;
+
+  border-bottom: 1px solid #eef1ee;
+
+  color: #3b4540;
+
+  font-size: 13px;
+
+  white-space: nowrap;
+}
+
+.customer-sales-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+
+/* =========================================================
+   ROW
+   ========================================================= */
+
+.customer-sales-row {
+  cursor: pointer;
+
+  transition:
+    background 0.18s ease,
+    box-shadow 0.18s ease;
+}
+
+.customer-sales-row:hover {
+  background: #f9fbf8;
+}
+
+.customer-sales-row:hover td:first-child {
+  color: #55774e;
+}
+
+
+/* =========================================================
+   CUSTOMER NAME
+   ========================================================= */
+
+.customer-name {
+  font-weight: 600;
+  color: #28332c;
+}
+
+.customer-name-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+
+/* =========================================================
+   CUSTOMER AVATAR
+   ========================================================= */
+
+.customer-avatar {
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 9px;
+
+  background: #edf4ea;
+  color: #5c7b55;
+
+  font-size: 14px;
+  font-weight: 700;
+}
+
+
+/* =========================================================
+   COUNTS
+   ========================================================= */
+
+.sales-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  min-width: 28px;
+  height: 26px;
+
+  padding: 0 8px;
+
+  border-radius: 6px;
+
+  background: #edf6ef;
+  color: #4b8054;
+
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.returns-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  min-width: 28px;
+  height: 26px;
+
+  padding: 0 8px;
+
+  border-radius: 6px;
+
+  background: #fff1f1;
+  color: #b45555;
+
+  font-size: 12px;
+  font-weight: 650;
+}
+
+
+/* =========================================================
+   RETURNED AMOUNT
+   ========================================================= */
+
+.returned-amount {
+  color: #b35656 !important;
+}
+
+
+/* =========================================================
+   NET SALES
+   ========================================================= */
+
+.net-sales {
+  color: #3f7045 !important;
+  font-weight: 700;
+}
+
+
+/* =========================================================
+   VIEW BUTTON
+   ========================================================= */
+
+.view-customer-btn {
+  padding: 8px 13px;
+
+  border: 1px solid #d8e3d5;
+  border-radius: 7px;
+
+  background: #f5f9f4;
+  color: #587652;
+
+  cursor: pointer;
+
+  font-size: 12px;
+  font-weight: 600;
+
+  transition:
+    background 0.18s ease,
+    border-color 0.18s ease,
+    color 0.18s ease,
+    transform 0.18s ease;
+}
+
+.view-customer-btn:hover {
+  background: #eaf2e7;
+  border-color: #cbd9c7;
+  color: #45653f;
+
+  transform: translateY(-1px);
+}
+
+
+/* =========================================================
+   EMPTY / LOADING
+   ========================================================= */
+
+.empty-row {
+  height: 180px;
+
+  text-align: center !important;
+
+  color: #8b948e !important;
+  font-size: 14px !important;
+}
+
+
+/* =========================================================
+   RESPONSIVE
+   ========================================================= */
+
+@media (max-width: 768px) {
+
+  .customer-sales-container {
+    padding: 20px;
+  }
+
+  .customer-sales-header h2 {
+    font-size: 24px;
+  }
+
+  .customer-sales-controls {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .customer-sales-controls input {
+    max-width: none;
+  }
+
+  .customer-sales-count {
+    align-self: flex-end;
+  }
+}
+
+
+@media (max-width: 480px) {
+
+  .customer-sales-container {
+    padding: 15px;
+  }
+
+  .customer-sales-header h2 {
+    font-size: 22px;
+  }
+
+  .customer-sales-header p {
+    font-size: 13px;
+  }
+}
