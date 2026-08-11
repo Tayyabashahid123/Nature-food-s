@@ -11,7 +11,11 @@ const orderItemSchema = new mongoose.Schema({
 
   salePrice: Number,
   purchaseCost: Number,
-  profit: Number
+  profit: Number,
+
+  // Used only when the order's discountType is "item"
+  discountPercent: { type: Number, default: 0 },
+  discountAmount: { type: Number, default: 0 }
 });
 
 const orderSchema = new mongoose.Schema(
@@ -23,7 +27,15 @@ const orderSchema = new mongoose.Schema(
     items: [orderItemSchema],
 
     subtotal: Number,
-    
+
+    // "order" = single % discount applied to the whole order
+    // "item"  = each item carries its own discountPercent
+    discountType: {
+      type: String,
+      enum: ["order", "item"],
+      default: "order"
+    },
+
     discount: {
       type: Number,
       default: 0

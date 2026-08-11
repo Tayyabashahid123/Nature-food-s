@@ -1,6 +1,7 @@
 const Order = require("../models/Order");
 const Product = require("../models/Product");
 
+
 /* =========================
    CREATE ORDER
 ========================= */
@@ -12,6 +13,7 @@ const Product = require("../models/Product");
           customerAddress,
           items,
           profit = 0,
+          discountType = "order",
           discount = 0,
           paymentMethod = "credit"
         } = req.body;
@@ -20,8 +22,11 @@ const Product = require("../models/Product");
           return res.status(400).json({ message: "Order must have at least one item" });
         }
 
+        const isItemDiscount = discountType === "item";
+
         let subtotal = 0;
         let totalProfit = 0;
+        let discountAmount = 0;
         const processedItems = [];
 
         for (const item of items) {
@@ -51,10 +56,21 @@ const Product = require("../models/Product");
           await product.save();
 
           const itemSubtotal = slab.salePrice * quantity;
-          const itemProfit = (slab.salePrice - slab.purchaseCost) * quantity;
+
+          // Only items in "item" discount mode carry their own %,
+          // otherwise the item-level discount is 0 and the whole
+          // order gets one % discount applied below.
+          const discountPercent = isItemDiscount
+            ? Math.min(Math.max(Number(item.discountPercent) || 0, 0), 100)
+            : 0;
+          const itemDiscountAmount = (itemSubtotal * discountPercent) / 100;
+
+          const itemProfit =
+            (slab.salePrice - slab.purchaseCost) * quantity - itemDiscountAmount;
 
           subtotal += itemSubtotal;
           totalProfit += itemProfit;
+          discountAmount += itemDiscountAmount;
 
           processedItems.push({
             productId: product._id,
@@ -65,13 +81,20 @@ const Product = require("../models/Product");
             salePrice: slab.salePrice,
             purchaseCost: slab.purchaseCost,
             profit: itemProfit,
+            discountPercent,
+            discountAmount: itemDiscountAmount,
             finalTotal: subtotal
           });
         }
 
-        const discountAmount = (subtotal * discount) / 100;
+        // Whole-order discount mode: one % applied to the subtotal.
+        if (!isItemDiscount) {
+          discountAmount = (subtotal * discount) / 100;
+          totalProfit -= discountAmount;
+        }
+
         const totalAmount = subtotal - discountAmount;
-        const profitAmount = totalProfit - discountAmount;
+        const profitAmount = totalProfit;
 
         const profitPercentage =
           subtotal > 0 ? Number(((profitAmount / subtotal) * 100).toFixed(2)) : 0;
@@ -82,7 +105,8 @@ const Product = require("../models/Product");
           customerAddress,
           items: processedItems,
           subtotal,
-          discount,
+          discountType: isItemDiscount ? "item" : "order",
+          discount: isItemDiscount ? 0 : discount,
           discountAmount,
           profitAmount,
           profitPercentage,
@@ -131,7 +155,13 @@ exports.getOrderById = async (req, res) => {
 ========================= */
 exports.updateOrder = async (req, res) => {
   try {
-    const { items, discount = 0, status, paymentMethod } = req.body;
+    const {
+      items,
+      discountType = "order",
+      discount = 0,
+      status,
+      paymentMethod
+    } = req.body;
 
     const order = await Order.findById(req.params.id);
     if (!order) return res.status(404).json({ message: "Order not found" });
@@ -143,8 +173,11 @@ exports.updateOrder = async (req, res) => {
       });
     }
 
+    const isItemDiscount = discountType === "item";
+
     let subtotal = 0;
     let totalProfit = 0;
+    let discountAmount = 0;
     const processedItems = [];
 
     for (const item of items) {
@@ -168,10 +201,18 @@ exports.updateOrder = async (req, res) => {
       await product.save();
 
       const itemSubtotal = slab.salePrice * item.quantity;
-      const itemProfit = (slab.salePrice - slab.purchaseCost) * item.quantity;
+
+      const discountPercent = isItemDiscount
+        ? Math.min(Math.max(Number(item.discountPercent) || 0, 0), 100)
+        : 0;
+      const itemDiscountAmount = (itemSubtotal * discountPercent) / 100;
+
+      const itemProfit =
+        (slab.salePrice - slab.purchaseCost) * item.quantity - itemDiscountAmount;
 
       subtotal += itemSubtotal;
       totalProfit += itemProfit;
+      discountAmount += itemDiscountAmount;
 
       processedItems.push({
         productId: product._id,
@@ -182,21 +223,28 @@ exports.updateOrder = async (req, res) => {
         salePrice: slab.salePrice,
         purchaseCost: slab.purchaseCost,
         profit: itemProfit,
+        discountPercent,
+        discountAmount: itemDiscountAmount,
         finalTotal: subtotal
 
       });
     }
 
-    const discountAmount = (subtotal * discount) / 100;
+    if (!isItemDiscount) {
+      discountAmount = (subtotal * discount) / 100;
+      totalProfit -= discountAmount;
+    }
+
     const totalAmount = subtotal - discountAmount;
-    const profitAmount = totalProfit - discountAmount;
+    const profitAmount = totalProfit;
 
     const profitPercentage =
       subtotal > 0 ? Number(((profitAmount / subtotal) * 100).toFixed(2)) : 0;
 
     order.items = processedItems;
     order.subtotal = subtotal;
-    order.discount = discount;
+    order.discountType = isItemDiscount ? "item" : "order";
+    order.discount = isItemDiscount ? 0 : discount;
     order.discountAmount = discountAmount;
     order.profitAmount = profitAmount;
     order.profitPercentage = profitPercentage;
