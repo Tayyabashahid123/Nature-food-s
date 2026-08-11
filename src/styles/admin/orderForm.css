@@ -454,6 +454,41 @@ SUMMARY
     text-align:center;
 }
 
+.discount-type-toggle{
+    display:flex;
+    gap:6px;
+}
+
+.discount-type-toggle button{
+    padding:6px 12px;
+    border-radius:8px;
+    border:1px solid #ddd;
+    background:#fff;
+    color:#666;
+    cursor:pointer;
+    font-size:13px;
+}
+
+.discount-type-toggle button.active{
+    background:#2e7d32;
+    border-color:#2e7d32;
+    color:#fff;
+}
+
+.item-discount-cell{
+    display:flex;
+    align-items:center;
+    gap:4px;
+}
+
+.item-discount-input{
+    width:60px;
+    padding:4px 6px;
+    border-radius:6px;
+    border:1px solid #ddd;
+    text-align:center;
+}
+
 .total-row{
     margin-top:10px;
     border:none;

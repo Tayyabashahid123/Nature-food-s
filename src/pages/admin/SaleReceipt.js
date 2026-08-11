@@ -117,6 +117,7 @@ export default function SaleReceipt() {
   const items = sale.items;
   const subtotal = sale.subtotal;
   const totalAmount = sale.totalAmount;
+  const isItemDiscount = sale.discountType === "item";
 
   
   return (
@@ -212,18 +213,28 @@ export default function SaleReceipt() {
               <th>Item</th>
               <th>Price</th>
               <th>Qty</th>
+              {isItemDiscount && <th>Discount</th>}
               <th>Total</th>
             </tr>
           </thead>
           <tbody>
             {items.map((item, i) => {
+              const lineSubtotal = item.salePrice * item.quantity;
+              const lineDiscount = item.discountAmount || 0;
+              const lineTotal = lineSubtotal - lineDiscount;
               return (
               <tr key={item.productId}>
                 <td>{i + 1}</td>
                 <td>{item.productName} ({item.slabLabel})</td>
                 <td>Rs {item.salePrice.toFixed(2)}</td> 
                 <td>{item.quantity}</td>
-                <td>  Rs {isReturn ? `-${(item.salePrice * item.quantity).toFixed(2)}` : (item.salePrice * item.quantity).toFixed(2)}
+                {isItemDiscount && (
+                  <td>
+                    Rs {lineDiscount.toFixed(2)}
+                    {item.discountPercent ? ` (${item.discountPercent}%)` : ""}
+                  </td>
+                )}
+                <td>  Rs {isReturn ? `-${lineTotal.toFixed(2)}` : lineTotal.toFixed(2)}
                 </td>
               </tr>
               );
@@ -242,7 +253,7 @@ export default function SaleReceipt() {
         </p>
 
         <p>
-          <span>Discount</span>
+          <span>Discount{isItemDiscount ? " (per item)" : ""}</span>
           <span>Rs {sale.discountAmount.toFixed(2)}</span>
         </p>
 

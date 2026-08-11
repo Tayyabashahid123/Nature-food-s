@@ -9,10 +9,12 @@ export default function OrderDetails() {
   const navigate = useNavigate();
   const [admin, setAdmin] = useState(null);
   const [order, setOrder] = useState(null);
+  const [originalOrder, setOriginalOrder] = useState(null);
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [isEditing, setIsEditing] = useState(false);
+  const [originalEditData, setOriginalEditData] = useState(null); 
   const [updateMessage, setUpdateMessage] = useState("");
   const [productSearch, setProductSearch] = useState("");
 
@@ -22,6 +24,7 @@ export default function OrderDetails() {
     customerAddress: "",
     paymentMethod: "credit",
     status: "pending",
+    discountType: "order",
     discount: 0,
     tax: 0,
   });
@@ -65,7 +68,22 @@ export default function OrderDetails() {
         ]);
 
         setProducts(productsData);
-        setOrder(orderData);
+        setOrder({
+          ...orderData,
+          items: (orderData.items || []).map((i) => ({
+            ...i,
+            discountPercent: i.discountPercent || 0,
+          })),
+        });
+
+        setOriginalOrder({
+          ...orderData,
+          items: (orderData.items || []).map((i) => ({
+            ...i,
+            discountPercent: i.discountPercent || 0,
+          })),
+        });
+
         setAdmin(adminData);
 
         setEditData({
@@ -74,6 +92,17 @@ export default function OrderDetails() {
           customerAddress: orderData.customerAddress || "",
           paymentMethod: orderData.paymentMethod || "credit",
           status: orderData.status || "pending",
+          discountType: orderData.discountType || "order",
+          discount: orderData.discount || 0,
+          tax: orderData.tax || 0,
+        });
+        setOriginalEditData({
+          customerName: orderData.customerName || "",
+          customerPhone: orderData.customerPhone || "",
+          customerAddress: orderData.customerAddress || "",
+          paymentMethod: orderData.paymentMethod || "credit",
+          status: orderData.status || "pending",
+          discountType: orderData.discountType || "order",
           discount: orderData.discount || 0,
           tax: orderData.tax || 0,
         });
@@ -102,6 +131,17 @@ export default function OrderDetails() {
   );
 
   // ================= TOTALS =================
+  const isItemDiscount = editData.discountType === "item";
+
+  const getItemDiscountAmount = (item) => {
+    const salePrice = Number(item.salePrice || 0);
+    const quantity = Number(item.quantity || 1);
+    const percent = isItemDiscount
+      ? Number(item.discountPercent || 0)
+      : Number(editData.discount || 0);
+    return trim((salePrice * percent) / 100) * quantity;
+  };
+
   const calculateTotals = () => {
     if (!order) {
       return {
@@ -123,8 +163,7 @@ export default function OrderDetails() {
       const quantity = Number(item.quantity || 1);
 
       const itemSubtotal = salePrice * quantity;
-      const itemDiscount =
-        trim((salePrice * Number(editData.discount || 0)) / 100) * quantity;
+      const itemDiscount = getItemDiscountAmount(item);
 
       const itemProfit =
         trim(
@@ -188,10 +227,24 @@ export default function OrderDetails() {
             quantity: 1,
             salePrice: slab.salePrice,
             purchaseCost: slab.purchaseCost,
+            discountPercent: 0,
           },
         ],
       };
     });
+  };
+
+  const updateItemDiscount = (index, value) => {
+    let percent = Number(value);
+    if (isNaN(percent) || percent < 0) percent = 0;
+    if (percent > 100) percent = 100;
+
+    setOrder((prev) => ({
+      ...prev,
+      items: prev.items.map((item, i) =>
+        i === index ? { ...item, discountPercent: percent } : item
+      ),
+    }));
   };
 
   const updateQty = (index, qty) => {
@@ -213,47 +266,68 @@ export default function OrderDetails() {
   };
 
   // ================= SAVE ORDER =================
-    const handleSaveOrder = async () => {
+  const handleSaveOrder = async () => {
+    try {
+      const updatedOrder = {
+        ...editData,
+        items: order.items,
+      };
+
+      const res = await fetch(`${API_URL}/api/orders/${id}`, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          "x-auth-token": token,
+        },
+        body: JSON.stringify(updatedOrder),
+      });
+
+      const text = await res.text();
+
+      let data;
+
       try {
-        const updatedOrder = {
-          ...editData,
-          items: order.items,
-        };
-
-        const res = await fetch(`${API_URL}/api/orders/${id}`, {
-          method: "PATCH",
-          headers: {
-            "Content-Type": "application/json",
-            "x-auth-token": token,
-          },
-          body: JSON.stringify(updatedOrder),
-        });
-
-        const text = await res.text();
-
-        let data;
-
-        try {
-          data = JSON.parse(text);
-        } catch {
-          throw new Error(text);
-        }
-
-        if (!res.ok) {
-          throw new Error(data.message || "Failed to update order");
-        }
-
-        setOrder(data);
-        setIsEditing(false);
-        setUpdateMessage("Order updated successfully!");
-
-        setTimeout(() => setUpdateMessage(""), 2000);
-
-      } catch (err) {
-        console.error(err);
-        setUpdateMessage(err.message);
+        data = JSON.parse(text);
+      } catch {
+        throw new Error(text);
       }
-    };
+
+      if (!res.ok) {
+        throw new Error(data.message || "Failed to update order");
+      }
+
+      const normalizedOrder = {
+        ...data,
+        items: (data.items || []).map((i) => ({
+          ...i,
+          discountPercent: i.discountPercent || 0,
+        })),
+      };
+      const normalizedEditData = {
+        customerName: data.customerName || "",
+        customerPhone: data.customerPhone || "",
+        customerAddress: data.customerAddress || "",
+        paymentMethod: data.paymentMethod || "credit",
+        status: data.status || "pending",
+        discountType: data.discountType || "order",
+        discount: data.discount || 0,
+        tax: data.tax || 0,
+      };
+
+      setOrder(normalizedOrder);
+      setOriginalOrder(normalizedOrder);
+      setEditData(normalizedEditData);
+      setOriginalEditData(normalizedEditData);
+      setIsEditing(false);
+      setUpdateMessage("Order updated successfully!");
+
+      setTimeout(() => setUpdateMessage(""), 2000);
+
+    } catch (err) {
+      console.error(err);
+      setUpdateMessage(err.message);
+    }
+  };
   // ================= UI =================
   if (loading) return <p>Loading...</p>;
   if (error) return <p style={{ color: "red" }}>{error}</p>;
@@ -270,7 +344,16 @@ export default function OrderDetails() {
       <div className="order-page">
         <h2>Order Details</h2>
 
-        <button onClick={() => setIsEditing(!isEditing)}>
+        <button
+          onClick={() => {
+            if (isEditing) {
+              // Cancel: discard any unsaved changes, restore last saved state
+              if (originalOrder) setOrder(originalOrder);
+              if (originalEditData) setEditData(originalEditData);
+            }
+            setIsEditing(!isEditing);
+          }}
+        >
           {isEditing ? "Cancel Editing" : "Edit Order"}
         </button>
 
@@ -336,17 +419,44 @@ export default function OrderDetails() {
           </div>
 
           <div className="info-item">
+            <label>Discount Type</label>
+            {isEditing ? (
+              <select
+                value={editData.discountType}
+                onChange={(e) =>
+                  updateOrderField("discountType", e.target.value)
+                }
+              >
+                <option value="order">Whole Order</option>
+                <option value="item">Per Item</option>
+              </select>
+            ) : (
+              <span>
+                {order.discountType === "item" ? "Per Item" : "Whole Order"}
+              </span>
+            )}
+          </div>
+
+          <div className="info-item">
             <label>Discount</label>
             {isEditing ? (
-              <input
-                type="number"
-                value={editData.discount}
-                onChange={(e) =>
-                  updateOrderField("discount", Number(e.target.value))
-                }
-              />
+              editData.discountType === "item" ? (
+                <span>Set per product in the cart below</span>
+              ) : (
+                <input
+                  type="number"
+                  value={editData.discount}
+                  onChange={(e) =>
+                    updateOrderField("discount", Number(e.target.value))
+                  }
+                />
+              )
             ) : (
-              <span>{order.discount || 0}%</span>
+              <span>
+                {order.discountType === "item"
+                  ? "Per item"
+                  : `${order.discount || 0}%`}
+              </span>
             )}
           </div>
 
@@ -480,12 +590,7 @@ export default function OrderDetails() {
               );
               const quantity = Number(item.quantity || 1);
 
-              const itemDiscount =
-                trim(
-                  (salePrice *
-                    Number(editData.discount || 0)) /
-                    100
-                ) * quantity;
+              const itemDiscount = getItemDiscountAmount(item);
 
               const itemProfit =
                 trim(
@@ -525,7 +630,22 @@ export default function OrderDetails() {
 
                   <td>Rs {salePrice}</td>
                   <td>Rs {purchasePrice}</td>
-                  <td>Rs {itemDiscount}</td>
+                  <td>
+                    {isEditing && editData.discountType === "item" ? (
+                      <input
+                        type="number"
+                        min={0}
+                        max={100}
+                        value={item.discountPercent || 0}
+                        onChange={(e) =>
+                          updateItemDiscount(index, e.target.value)
+                        }
+                        style={{ width: 60 }}
+                      />
+                    ) : (
+                      `Rs ${itemDiscount}`
+                    )}
+                  </td>
                   {admin.role == "admin" &&
                   <td>Rs {itemProfit}</td>}
                   <td>Rs {itemTotal}</td>

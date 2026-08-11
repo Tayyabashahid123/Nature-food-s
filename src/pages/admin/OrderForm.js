@@ -20,6 +20,7 @@ export default function OrderForm() {
     address: ""
   });
 
+  const [discountType, setDiscountType] = useState("order"); // "order" | "item"
   const [discount, setDiscount] = useState(0);
   const [paymentMethod, setPaymentMethod] = useState("credit");
   const [loading, setLoading] = useState(false);
@@ -68,9 +69,15 @@ useEffect(() => {
           address: order.customerAddress || "",
         });
 
+        setDiscountType(order.discountType || "order");
         setDiscount(order.discount || 0);
         setPaymentMethod(order.paymentMethod || "credit");
-        setCart(order.items || []);
+        setCart(
+          (order.items || []).map(i => ({
+            ...i,
+            discountPercent: i.discountPercent || 0
+          }))
+        );
       }
     } catch (err) {
       console.error(err);
@@ -106,7 +113,7 @@ useEffect(() => {
           quantity: 1,
           salePrice: slab.salePrice,
           purchaseCost: slab.purchaseCost,
-          finalTotal: total
+          discountPercent: 0
         },
         ...prev
       ];
@@ -127,13 +134,37 @@ useEffect(() => {
     setCart(prev => prev.filter((_, i) => i !== index));
   };
 
+  const updateItemDiscount = (index, value) => {
+    let percent = Number(value);
+    if (isNaN(percent) || percent < 0) percent = 0;
+    if (percent > 100) percent = 100;
+
+    setCart(prev =>
+      prev.map((item, i) =>
+        i === index ? { ...item, discountPercent: percent } : item
+      )
+    );
+  };
+
   /* ================= CALCULATIONS ================= */
+  const isItemDiscount = discountType === "item";
+
   const subtotal = cart.reduce(
     (sum, i) => sum + i.salePrice * i.quantity,
     0
   );
 
-  const discountAmount = (subtotal * discount) / 100;
+  // Per-item discount amount, used in both modes for the cart table
+  const getItemDiscountAmount = item => {
+    const percent = isItemDiscount
+      ? Number(item.discountPercent || 0)
+      : Number(discount || 0);
+    return ((item.salePrice * percent) / 100) * item.quantity;
+  };
+
+  const discountAmount = isItemDiscount
+    ? cart.reduce((sum, i) => sum + getItemDiscountAmount(i), 0)
+    : (subtotal * discount) / 100;
 
   const profit = cart.reduce(
     (sum, i) =>
@@ -170,6 +201,7 @@ useEffect(() => {
             customerPhone: customer.phone,
             customerAddress: customer.address,
             items: cart,
+            discountType,
             discount,
             paymentMethod,
             netProfit,
@@ -178,6 +210,7 @@ useEffect(() => {
         }
       );
 
+        debugger
       if (!res.ok) throw new Error("Failed to save order");
 
       navigate("/admin/orders");
@@ -406,27 +439,54 @@ useEffect(() => {
       </div>
 
       <div className="summary-row">
-
-        <span>Discount %</span>
-
-        <input
-          type="number"
-          min="0"
-          max="100"
-          value={discount}
-          onChange={(e)=>{
-
-          let value = Number(e.target.value);
-
-          if(value<0) value=0;
-          if(value>100) value=100;
-
-          setDiscount(value);
-
-          }}
-        />
-
+        <span>Discount Type</span>
+        <div className="discount-type-toggle">
+          <button
+            type="button"
+            className={discountType === "order" ? "active" : ""}
+            onClick={() => setDiscountType("order")}
+          >
+            Whole Order
+          </button>
+          <button
+            type="button"
+            className={discountType === "item" ? "active" : ""}
+            onClick={() => setDiscountType("item")}
+          >
+            Per Item
+          </button>
+        </div>
       </div>
+
+      {discountType === "order" ? (
+        <div className="summary-row">
+
+          <span>Discount %</span>
+
+          <input
+            type="number"
+            min="0"
+            max="100"
+            value={discount}
+            onChange={(e)=>{
+
+            let value = Number(e.target.value);
+
+            if(value<0) value=0;
+            if(value>100) value=100;
+
+            setDiscount(value);
+
+            }}
+          />
+
+        </div>
+      ) : (
+        <div className="summary-row">
+          <span>Discount %</span>
+          <small>Set per product in the cart below</small>
+        </div>
+      )}
 
       <div className="summary-row">
         <span>Discount</span>
@@ -543,9 +603,7 @@ useEffect(() => {
 
               {cart.map((item, index) => {
 
-                  const itemDiscount =
-                    ((item.salePrice * Number(discount || 0)) / 100) *
-                    item.quantity;
+                  const itemDiscount = getItemDiscountAmount(item);
 
                   const itemProfit =
                     ((item.salePrice - item.purchaseCost) * item.quantity) -
@@ -597,7 +655,25 @@ useEffect(() => {
                         <td> Rs {item.purchaseCost}
                         </td>
 
-                        <td> Rs {itemDiscount.toFixed(2)}</td>
+                        <td>
+                          {isItemDiscount ? (
+                            <div className="item-discount-cell">
+                              <input
+                                type="number"
+                                min="0"
+                                max="100"
+                                className="item-discount-input"
+                                value={item.discountPercent || 0}
+                                onChange={(e) =>
+                                  updateItemDiscount(index, e.target.value)
+                                }
+                              />
+                              <span>%</span>
+                            </div>
+                          ) : (
+                            `Rs ${itemDiscount.toFixed(2)}`
+                          )}
+                        </td>
 
                         {admin?.role == "admin" && 
                         <td> Rs {itemProfit.toFixed(2)} </td>}

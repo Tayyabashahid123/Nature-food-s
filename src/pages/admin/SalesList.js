@@ -110,8 +110,9 @@ export default function SalesList() {
     const profitAmount =
       (s.subtotal * (s.profit || 0)) / 100;
 
-    const discountAmount =
-      (s.subtotal * (s.discount || 0)) / 100;
+    // discountAmount is already computed correctly server-side
+    // for both "whole order" and "per item" discount types.
+    const discountAmount = s.discountAmount || 0;
 
     return {
       ...s,
@@ -290,7 +291,7 @@ export default function SalesList() {
 
                 <td>
                   Rs {s.computedDiscount.toFixed(2)} (
-                  {s.discount || 0}%)
+                  {s.discountType === "item" ? "per item" : `${s.discount || 0}%`})
                 </td>
 
                 <td>Rs {s.totalAmount}</td>

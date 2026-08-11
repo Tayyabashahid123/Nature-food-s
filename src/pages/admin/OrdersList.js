@@ -161,7 +161,9 @@ export default function OrdersList() {
                   <td>
                     Rs {order.discountAmount?.toFixed(2)}{" "}
                     <small>
-                      ({order.discount}%)
+                      ({order.discountType === "item"
+                        ? "per item"
+                        : `${order.discount || 0}%`})
                     </small>
                   </td>
 
