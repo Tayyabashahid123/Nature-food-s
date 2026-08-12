@@ -336,8 +336,9 @@ TOP SECTION
     }
 }
 
-
 .summary-card{
+    display:flex;
+    flex-direction:column;
     background:#fff;
     border-radius:18px;
     padding:28px;
@@ -354,11 +355,14 @@ TOP SECTION
     border:1px solid #ececec;
      min-height:250px;
 }
+
 .card-header{
     display:flex;
     justify-content:space-between;
     align-items:center;
     margin-bottom:25px;
+    width:100%;
+    order:0;
 }
 
 .card-header h2{
@@ -423,19 +427,22 @@ CUSTOMER FORM
 /*==========================
 SUMMARY
 ===========================*/
-
 .summary-list{
     display:flex;
     flex-direction:column;
     gap:14px;
+    width:100%;
+    order:0;
 }
 
 .summary-row{
     display:flex;
+    flex-wrap:wrap;
     justify-content:space-between;
     align-items:center;
     padding:12px 0;
     border-bottom:1px solid #eee;
+    gap:8px;
 }
 
 .summary-row span{
@@ -454,19 +461,30 @@ SUMMARY
     text-align:center;
 }
 
+.discount-type-row{
+    flex-direction:column;
+    align-items:flex-start;
+    gap:10px;
+}
+
 .discount-type-toggle{
     display:flex;
-    gap:6px;
+    gap:8px;
+    width:100%;
 }
 
 .discount-type-toggle button{
-    padding:6px 12px;
+    flex:1;
+    padding:10px 8px;
     border-radius:8px;
     border:1px solid #ddd;
     background:#fff;
-    color:#666;
+    color:#555;
     cursor:pointer;
     font-size:13px;
+    white-space:nowrap;
+    text-align:center;
+    transition:.2s;
 }
 
 .discount-type-toggle button.active{
@@ -497,7 +515,9 @@ SUMMARY
 }
 
 .payment-box{
+    width:100%;
     margin-top:20px;
+    order:1;
 }
 
 .payment-box label{
@@ -507,6 +527,7 @@ SUMMARY
 }
 
 .payment-box select{
+    display:block;
     width:100%;
     padding:13px;
     border-radius:10px;
@@ -514,8 +535,9 @@ SUMMARY
 }
 
 .submit-order-btn{
+    display:block;
     width:100%;
-    margin-top:25px;
+    margin-top:20px;
     padding:15px;
     border:none;
     border-radius:12px;
@@ -525,6 +547,7 @@ SUMMARY
     font-weight:600;
     cursor:pointer;
     transition:.25s;
+    order:2;
 }
 
 .submit-order-btn:hover{

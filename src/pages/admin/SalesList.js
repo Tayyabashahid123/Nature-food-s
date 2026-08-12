@@ -116,7 +116,7 @@ export default function SalesList() {
 
     return {
       ...s,
-      computedProfit: profitAmount,
+      computedProfit: s.profitAmount || 0,
       computedDiscount: discountAmount,
     };
   });
@@ -161,6 +161,8 @@ export default function SalesList() {
         b.computedDiscount - a.computedDiscount
     );
   }
+
+
 
   return (
     <div className="page">
@@ -286,7 +288,7 @@ export default function SalesList() {
 
                 <td>
                   Rs {s.computedProfit.toFixed(2)} (
-                  {s.profit || 0}%)
+                  {s.profitPercentage || 0}%)
                 </td>
 
                 <td>
@@ -303,13 +305,15 @@ export default function SalesList() {
                     s.saledAt
                   ).toLocaleDateString("en-GB")}
                 </td>
-
+                
                 <td>
-                  {s.paymentMethod} (
-                  {new Date(
-                    s.paidAt
-                  ).toLocaleDateString("en-GB")}
-                  )
+                  {s.paymentMethod}
+                  {s.paymentMethod === "paid" && s.paidAt && (
+                    <>
+                      {" "}
+                      ({new Date(s.paidAt).toLocaleDateString("en-GB")})
+                    </>
+                  )}
                 </td>
 
                 <td>

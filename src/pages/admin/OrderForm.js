@@ -419,15 +419,7 @@ useEffect(() => {
     <div className="card-header">
       <div>
         <h2>Order Summary</h2>
-        <p>
-        {cart.reduce(
-        (sum,item)=>sum+item.quantity,
-        0
-        )}
-
-        Items
-
-        </p>
+        <p>{cart.reduce((sum, item) => sum + item.quantity, 0)} Items</p>
       </div>
     </div>
 
@@ -438,7 +430,7 @@ useEffect(() => {
         <strong>Rs {subtotal.toFixed(2)}</strong>
       </div>
 
-      <div className="summary-row">
+      <div className="summary-row discount-type-row">
         <span>Discount Type</span>
         <div className="discount-type-toggle">
           <button
